@@ -1,15 +1,17 @@
 ## What is this?
 
-This gf180mcuD mixed-signal project plays around with VCOs, including clocking some simple digital logic from controllable on-chip oscillators across frequency ranges, to see what breaks.
+> **If you're looking for a quick testing guide,** see "***How to test***".
 
-THere are two voltage-controlled oscillators (VCOs), a 9-bit resistor DAC (RDAC), a configurable high-speed digital "worker", and a VGA diagnostic display.
+![GDS layout of ttgf0p3-algofoogle-analog](./gds-layout.png)
 
-**If you're looking for a quick testing guide,** see "[How to test](#how-to-test)".
+This gf180mcuD mixed-signal project plays around with VCOs, including clocking some simple digital logic from controllable on-chip oscillators across frequency ranges, to see what breaks. It was submitted and tested on TTGF0p3 experimentally, then elected to be included on TTBOAT26.
+
+There are two voltage-controlled oscillators (VCOs), a 9-bit resistor DAC (RDAC), a configurable high-speed digital "worker", and a VGA diagnostic display.
 
 
 ## How it works
 
-There are two VCOs: one that's somewhat independent and controlled by an external control voltage; and the other controlled by a 9-bit DAC that needs an 18-bit control word loaded (shifted in externally, 3 bits at a time --see "[Configuration](#configuration)") to set the DAC code but also some other mode selection signals.
+There are two VCOs: one that's somewhat independent and controlled by an external control voltage; and the other controlled by a 9-bit DAC that needs an 18-bit control word loaded (shifted in externally, 3 bits at a time -- see "***Configuration***") to set the DAC code but also some other mode selection signals.
 
 ### Divided VCO outputs
 
@@ -82,7 +84,7 @@ Worker modes:
 *   Apply power, with `ua[0]` held at 0V and `rst_n` high. The TT `clk` is not used by this circuit. Expect to see no oscillation on `vco_out` or `uio_out[5:1]`.
 *   Raise `ua[0]` to 0.55V, and you _might_ see `ua[1]` oscillating at about 2MHz, 3.3Vpp, about 50% duty cycle.
 *   Raise `ua[0]` slowly and if `ua[1]` wasn't already oscillating then you should see it start at least by the time `ua[0]` reaches 0.65V (if not sooner), and as you raise `ua[0]` further the frequency should rapidly increase.
-*   Observe digital-buffered (and TT-digital-mux-shaped) output via the [Divided VCO outputs](#divided-vco-outputs).
+*   Observe digital-buffered (and TT-digital-mux-shaped) output via the "***Divided VCO outputs***".
 
 
 ### Quick RDAC-controlled VCO test
@@ -90,11 +92,11 @@ Worker modes:
 *   Hold `ua[5:0]` low, initially.
 *   Provide a suitable system clock (nominally 25 MHz for 640x480 VGA) and reset the design. A default configuration is loaded at reset (in the 18-bit control word).
 *   Expect to see `ua[2]` at about 1.31V (RDAC code is 203 at reset, so: `203/511*3.3=1.31`) and `ua[3]` should be oscillating in the ballpark of 133MHz (though probably attenuated a fair bit).
-*   Check the [Divided VCO outputs](#divided-vco-outputs).
+*   Check the "***Divided VCO outputs***".
 *   Connect a VGA PMOD and check what should be *mostly* a stable display of colour bars.
 *   Enable `test_mode` (`ui[6]`) to let it automatically sweep the RDAC VCO frequency. Observe worker behaviour through the on-screen display: This is a diagnostic aid, not a definitive maximum-frequency test. Expect to see evidence of the counter speeding up on each successive VGA line (i.e. colour bands contract increasingly towards the left edge of the screen).
 *   Set `vco_disable` (`ui[5]`) high and expect to see the VCO stop oscillating.
-*   Enable the VCO again, disable `test_mode`, then try shifting in different configuration (see [Configuration](#configuration)), maybe initially setting different RDAC codes, then experimenting with different Worker modes and different clock sources.
+*   Enable the VCO again, disable `test_mode`, then try shifting in different configuration (see "***Configuration***"), maybe initially setting different RDAC codes, then experimenting with different Worker modes and different clock sources.
 
 ## External hardware
 
